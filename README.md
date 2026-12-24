@@ -1,20 +1,20 @@
 # 로아 저울
 
-로스트아크 2부(2026-12-23 업데이트) 캐릭터 조회 · 대조 · 전투력 시뮬레이터. FastAPI 서버와 빌드 과정 없는 정적 화면으로 되어 있습니다.
+로스트아크 2부(2026-12-23 업데이트) 캐릭터 조회 · 대조 · 전투력 시뮬레이터. Next.js(TypeScript)로 만들었고 화면과 API를 Vercel에 한 프로젝트로 올릴 수 있습니다.
 
 ## 실행
 
 ```
-pip install -r requirements.txt
-uvicorn app.main:app --env-file .env
+npm install
+npm run dev
 ```
 
-`.env.example`을 `.env`로 복사하고 [개발자 포털](https://developer-lostark.game.onstove.com)에서 받은 키를 `LOSTARK_JWT`에 넣습니다("bearer" 없이). 키가 없으면 가상의 캐릭터 3명으로 동작하는 예시 모드로 켜집니다. 브라우저에서 http://127.0.0.1:8000 을 엽니다.
+`.env.example`을 `.env`로 복사하고 [개발자 포털](https://developer-lostark.game.onstove.com)에서 받은 키를 `LOSTARK_JWT`에 넣습니다("bearer" 없이). 키가 없으면 가상의 캐릭터 3명으로 동작하는 예시 모드로 켜집니다. 브라우저에서 http://localhost:3000 을 엽니다.
 
 키를 넣은 뒤 가장 먼저 할 일:
 
 ```
-LOSTARK_JWT=... python -m app.doctor 내캐릭터이름
+npm run doctor -- 내캐릭터이름
 ```
 
 실제 응답에서 읽지 못한 항목을 알려 줍니다. API 필드 이름은 공식 문서(V11)로, 툴팁 문구는 공식 전투정보실로 확인했지만 실제 키로 API를 호출해 보지는 못했습니다. 특히 각인의 `Level`(각인서 단계)과 `EnhanceLevel`(슬롯 단계)은 이름으로 짐작한 것이라 게임 화면과 맞는지 확인하세요.
@@ -35,7 +35,7 @@ LOSTARK_JWT=... python -m app.doctor 내캐릭터이름
 | 각인 | 단계마다 +0.64% | 툴팁(단계당 0.75%p), 표본과 어긋나지 않음 |
 | 유물 → 고대 코어 | 1개마다 +1.35% | 표본 회귀 ±0.3 |
 | 에스더 무기 | +7% | 표본 회귀 ±0.7 |
-| 재련·연마·위상·보석 단계표 | `static/engine.js`의 `T` | 툴팁. 재련 1~3, 6, 7, 13단계와 보석 6레벨은 보간 |
+| 재련·연마·위상·보석 단계표 | `src/lib/engine.ts`의 `T` | 툴팁. 재련 1~3, 6, 7, 13단계와 보석 6레벨은 보간 |
 | 치명·특화·신속·기량 | 계산하지 않음 | 표본에서 영향이 확인되지 않음 |
 | 17P 미만 코어 | 툴팁 대표값 | 검증 전 |
 | 극대화, 숙련도, 보주, 카드, 동료, 서포터 전투력 | 계산하지 않음 | 자료 부족 |
@@ -58,22 +58,29 @@ LOSTARK_JWT=... python -m app.doctor 내캐릭터이름
 | 각인서 | 유물 각인서 5권 | [모코코 위키](https://mokoko.co.kr/wiki/%EA%B0%81%EC%9D%B8): 5권마다 한 단계 |
 | 재련, 연마, 위상, 각인 슬롯, 코어 | 계산하지 않음 | 필요한 골드나 재료 수량을 확인하지 못함 |
 
-최저가 매물 한 개의 값에 개수를 곱하므로 실제로는 더 들 수 있습니다. 합성 수수료가 있는지는 확인하지 못했고, 가지고 있는 재료와 귀속 보석(합성 불가)은 반영하지 않습니다. 계산은 `static/engine.js`의 `stepCost`에 있습니다.
+최저가 매물 한 개의 값에 개수를 곱하므로 실제로는 더 들 수 있습니다. 합성 수수료가 있는지는 확인하지 못했고, 가지고 있는 재료와 귀속 보석(합성 불가)은 반영하지 않습니다. 계산은 `src/lib/engine.ts`의 `stepCost`에 있습니다.
 
 ## 계수를 더 정확하게
 
-`SAVE_SNAPSHOTS=1`로 켜면 조회한 캐릭터의 수치를 `data/snapshots.db`에 쌓습니다. 이름·서버·길드·이미지는 저장하지 않고, 같은 캐릭터인지는 키를 섞은 해시로만 구분합니다. 같은 캐릭터의 "올리기 전과 후" 기록이 가장 좋은 보정 자료입니다. 바꿀 상수는 `static/engine.js` 맨 위 `T`와 `COEF`에 모여 있습니다. 공개 서비스에서 켠다면 이용자에게 알리세요.
+같은 캐릭터의 "올리기 전과 후" 수치가 가장 좋은 보정 자료입니다. 바꿀 상수는 `src/lib/engine.ts` 맨 위 `T`와 `COEF`에 모여 있습니다. `tests/samples.csv`를 바꿨다면 `python tools/fit.py`로 다시 추정하고 `tests/fixtures/fit.json`도 맞춥니다.
 
 [API 이용약관](https://developer-lostark.game.onstove.com/agreement)에는 콘텐츠를 내려받아 보관하거나 보관한 자료를 타인에게 제공하는 행위를 제한하는 조항이 있습니다. 수집하거나 공개하기 전에 허용 범위를 확인하세요.
 
+## 주소
+
+`/lookup/이름`, `/simulate/이름`, `/compare/이름/이름`은 그대로 공유할 수 있습니다. 시뮬레이터에서 바꾼 값은 주소에 들어가지 않습니다.
+
 ## 구조
 
-- `app/client.py` API 호출. 3분 캐시(거래소 시세는 10분), 분당 90회 제한(공식 한도 100회), 동시 요청 합치기
-- `app/parser.py` V11 응답과 툴팁을 읽는 곳. 패치로 문구가 바뀌면 여기를 고칩니다
-- `static/engine.js` 계산 엔진. 화면과 테스트가 함께 씁니다
-- `static/app.js` 화면
-- `tools/make_demo.js`, `tools/build_preview.py` 예시 데이터와 한 파일 미리보기
+- `src/lib/lostark.ts` 오픈 API 호출. 3분 캐시(거래소 시세는 10분), 분당 90회 제한(공식 한도 100회), 동시 요청 합치기
+- `src/lib/parser.ts` V11 응답과 툴팁을 읽는 곳. 패치로 문구가 바뀌면 여기를 고칩니다
+- `src/lib/engine.ts` 계산 엔진. 화면, 테스트, 도구가 함께 씁니다
+- `src/app/api` API 라우트. 성공한 응답만 CDN에 캐시합니다
+- `src/components` 화면. `App.tsx`가 상태와 주소를 맡고 레이아웃에 놓여 있어 화면을 옮겨도 바꾼 값이 남습니다
+- `tools/make_demo.mjs` 예시 데이터, `tools/doctor.mjs` 실제 응답 점검, `tools/fit.py` 계수 추정(Python, numpy 필요)
 
-테스트: `pip install -r requirements-dev.txt && python -m pytest` (엔진 테스트에 Node 필요)
+테스트: `npm test`, 타입 검사: `npm run typecheck`. `tests/fixtures`의 파서 기준 파일은 이전 Python 파서의 출력입니다.
 
-여러 프로세스나 서버로 늘리면 캐시와 호출 제한이 프로세스마다 따로 동작하므로 Redis 등으로 옮겨야 합니다. 화면에 웹 글꼴(Google Fonts)을 씁니다.
+## 배포
+
+Vercel 프로젝트의 환경 변수에 `LOSTARK_JWT`를 넣습니다. 이 값은 서버에서만 쓰이고 화면으로 나가지 않습니다. 호출 제한은 서버 인스턴스마다 따로 동작하므로 접속이 몰리면 공식 한도에 걸릴 수 있습니다. 그때는 호출 수를 Redis 등 공용 저장소로 옮겨야 합니다. 화면에 웹 글꼴(Google Fonts)을 씁니다.

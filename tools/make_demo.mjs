@@ -1,5 +1,9 @@
-// 가상의 캐릭터를 오픈 API V11 응답 모양으로 만든다 (실존 캐릭터 아님). 실행: node tools/make_demo.js
-const fs = require('fs'), path = require('path'), E = require('../static/engine.js');
+// 가상의 캐릭터를 오픈 API V11 응답 모양으로 만든다 (실존 캐릭터 아님). 실행: node tools/make_demo.mjs
+import fs from 'node:fs';
+import * as E from '../src/lib/engine.ts';
+import { parse } from '../src/lib/parser.ts';
+import { C } from './check_samples.mjs';
+
 const PART = { 무기: '무기', 완갑: '완갑', 투구: '투구', 견갑: '견갑', 상의: '상의', 하의: '하의', 장갑: '장갑', 허리띠: '허리띠', 성물: '성물', 인장: '인장', 목걸이: '목걸이', 귀걸이1: '귀걸이', 귀걸이2: '귀걸이', 반지1: '반지', 반지2: '반지', 팔찌: '팔찌' };
 const AT1790 = { 무기: 123420, 완갑: 121024, 성물: 118627, 인장: 116231, 투구: 171750, 견갑: 183733, 상의: 137799, 하의: 149782, 장갑: 205701, 허리띠: 149782, 목걸이: 195715, 귀걸이1: 169753, 귀걸이2: 169753, 반지1: 139796, 반지2: 139796, 팔찌: 183733 };
 const box = (h, b) => ({ type: 'ItemPartBox', value: { Element_000: `<FONT COLOR='#A9D0F5'>${h}</FONT>`, Element_001: b } });
@@ -51,14 +55,13 @@ const raws = D.map(o => {
     ArmoryEquipment: equip, ArmoryAvatars: [['무기 아바타', 2], ['머리 아바타', 2], ['상의 아바타', 2], ['하의 아바타', 2]].map(([t, v]) => ({ Type: t, Name: t, Icon: '', Grade: '전설', IsSet: false, IsInner: true, Tooltip: tip([box('기본 효과', `힘 +${v}.00%`)]) })),
     ArmorySkills: skills, ArmoryEngraving: { Effects: o.eng.map(([Name, Level, EnhanceLevel]) => ({ Name, Description: '', Grade: '유물', Level, EnhanceLevel })) },
     ArkPassive: { Title: o.title, Icon: '', Styles: [], Stats: [] }, ArkGrid: { Slots: o.cores.map(([k, n, Grade, Point], Index) => ({ Index, Icon: '', Name: `${k} 코어 : ${n}`, Point, Grade, Tooltip: '', Gems: [] })), Effects: Object.entries(o.fx).map(([Name, Level]) => ({ Name, Level, Tooltip: '' })) } };
-  const { execFileSync } = require('child_process');
-  const c = JSON.parse(execFileSync('python3', ['-c', 'import json,sys;from app.parser import parse;print(json.dumps(parse(json.load(sys.stdin))))'], { input: JSON.stringify(raw), cwd: path.join(__dirname, '..') }));
+  const c = parse(raw);
   const g = E.groups(c), ba = Math.round(E.baseAttack(g) * o.hid);
   const il = all.reduce((a, { e }) => a + +/아이템 레벨 (\d+)/.exec(e.Tooltip)[1], 0) / 16;
-  raw.ArmoryProfile.CombatPower = Math.exp(require('./check_samples.js').C + E.lnIndex(g) + Math.log(o.hid) + o.off).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  raw.ArmoryProfile.CombatPower = Math.exp(C + E.lnIndex(g) + Math.log(o.hid) + o.off).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   raw.ArmoryProfile.ItemAvgLevel = il.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   raw.ArmoryProfile.Stats.push({ Type: '공격력', Value: String(Math.round(ba * 1.046)), Tooltip: ['적에게 주는 피해를 계산할 때 기준이 되는 값입니다.', `힘, 민첩, 지능과 무기 공격력을 기반으로 증가한 기본 공격력은 <font color='#99ff99'>${ba}</font> 입니다.`] }, { Type: '최대 생명력', Value: '700000', Tooltip: [] });
   console.log(o.name, raw.ArmoryProfile.ItemAvgLevel, raw.ArmoryProfile.CombatPower, ba);
   return raw;
 });
-fs.writeFileSync(path.join(__dirname, '../data/demo_raw.json'), JSON.stringify(raws));
+fs.writeFileSync(new URL('../data/demo_raw.json', import.meta.url), JSON.stringify(raws));

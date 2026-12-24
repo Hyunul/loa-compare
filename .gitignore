@@ -1,4 +1,8 @@
-data/snapshots.db
 .env
+.env*.local
+.vercel/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 __pycache__/
-.pytest_cache/

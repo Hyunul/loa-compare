@@ -1,6 +1,8 @@
-// 배포되는 엔진(static/engine.js)을 실측 표본에 그대로 적용해 본다. 실행: node tools/check_samples.js
-const E = require('../static/engine.js'), fs = require('fs'), path = require('path');
-const [head, ...body] = fs.readFileSync(path.join(__dirname, '../tests/samples.csv'), 'utf8').trim().split('\n').map(l => l.split(','));
+// 배포되는 엔진(src/lib/engine.ts)을 실측 표본에 그대로 적용해 본다. 실행: node tools/check_samples.mjs
+import fs from 'node:fs';
+import * as E from '../src/lib/engine.ts';
+
+const [head, ...body] = fs.readFileSync(new URL('../tests/samples.csv', import.meta.url), 'utf8').trim().split('\n').map(l => l.split(','));
 const G = { 고: '고대', 유: '유물', 전: '전설', 영: '영웅' }, NAME = { 무기: '무기' };
 const rows = body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]]))).map(r => {
   const cores = [...r.core.matchAll(/(질해|질달|질별|혼해|혼달|혼별)([가-힣]{0,2}?)(고|유|전|영)(\d+)/g)].map(m => ({ name: NAME[m[2]] || m[2], grade: G[m[3]], point: +m[4] }));
@@ -18,5 +20,6 @@ const main = rows.filter(r => !r.support && r.full && r.cp >= E.MIN_CP && Math.a
 for (const r of main) r.err = (Math.exp(C - r.k) - 1) * 100;
 const q = (a, p) => [...a].map(Math.abs).sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
 const stat = f => ({ median: q(main.map(f), .5), p90: q(main.map(f), .9), max: q(main.map(f), 1) });
-module.exports = { C, n: main.length, cp: stat(r => r.err), base: stat(r => r.baseErr) };
-if (require.main === module) { console.log(module.exports); }
+export { C };
+export const n = main.length, cp = stat(r => r.err), base = stat(r => r.baseErr);
+if (import.meta.main ?? process.argv[1]?.endsWith('check_samples.mjs')) console.log({ C, n, cp, base });
