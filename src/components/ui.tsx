@@ -3,7 +3,7 @@ import * as E from '@/lib/engine.ts';
 import { lineValueText, n0 } from '@/lib/format.ts';
 import type { Character, Line } from '@/lib/types.ts';
 
-/** 효과 한 줄. 마력 주입 옵션은 등급의 색과 이름을 붙인다 */
+/** 효과 한 줄. 마력 주입·연마 옵션은 등급의 색과 이름을 붙인다 */
 export function LineText({ l }: { l: Line }) {
   const text = `${l.k} +${lineValueText(l)}`;
   return l.rank ? <span className={`r${l.rank}`}>{text} ({l.rank})</span> : text;

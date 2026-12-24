@@ -1,4 +1,4 @@
-/** 옵션 한 줄. pct면 %, 아니면 고정 수치. rank는 마력 주입 옵션의 등급 */
+/** 옵션 한 줄. pct면 %, 아니면 고정 수치. rank는 마력 주입·연마 옵션의 등급 */
 export interface Line { k: string; v: number; pct: boolean; rank?: string | null }
 export interface Infusion { phase: number; base: number; lines: Line[] }
 export interface Gear {

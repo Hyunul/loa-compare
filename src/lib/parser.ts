@@ -15,9 +15,9 @@ const KIND = [['투구', '투구'], ['견갑', '견갑'], ['어깨', '견갑'], 
   ['귀걸이', '귀걸이'], ['반지', '반지'], ['팔찌', '팔찌'], ['무기', '무기']];
 const REFINE = new Set(['무기', '완갑', '투구', '견갑', '상의', '하의', '장갑']);
 const NUM = '([\\d,]+(?:\\.\\d+)?)';
-/* 마력 주입 옵션의 등급은 문구에 없고 수치의 글자색으로만 온다 */
+/* 마력 주입·연마 옵션의 등급은 문구에 없고 수치의 글자색으로만 온다. 연마는 색 앞에 #이 없다 */
 const RANK: Record<string, string> = { FE9600: '최상급', CE43FC: '상급', '00B5FF': '중급', '91FE02': '하급', FFFFFF: '최하급' };
-const COLORED = /<font color=\W{0,2}#([0-9a-f]{6})\W{0,2}>(\+[\d,.]+%?)<\/font>/gi;
+const COLORED = /<font color=\W{0,3}([0-9a-f]{6})\W{0,2}>(\+[\d,.]+%?)<\/font>/gi;
 const EFFECT = new RegExp(`^([가-힣][가-힣 /]*?) \\+${NUM}(%?)$`);
 const BASE_ATTACK = new RegExp(`기본 공격력은 ${NUM}`);
 const MAIN_PCT = new RegExp(`(?:힘|민첩|지능) \\+${NUM}%`);
@@ -74,14 +74,15 @@ export function parseGear(item: Raw): Gear | null {
     if (line === '마력 주입 효과') { section = '마력 주입'; continue; }
     const at = line.indexOf(' #'), e = effect(at < 0 ? line : line.slice(0, at));
     if (!e) continue;
+    const rank = (at < 0 ? null : RANK[line.slice(at + 2).toUpperCase()]) ?? null;
     if (section === 'base') {
       if (e.k === '무기 공격력' && !e.pct) weapon = e.v;
       else if (['힘', '민첩', '지능'].includes(e.k) && !e.pct) main = Math.max(main, e.v);
       else if (e.k === '장비 기본 효과') bonus = e.v;  // 에스더 무기
     } else if (section === '재련') { if (e.k === '공격 증폭력') amp = e.v; }
-    else if (section === '연마') hone.push(e);
+    else if (section === '연마') hone.push(rank ? { ...e, rank } : e);
     else if (section === '위상') { if (e.k === '기본 공격력') base = e.v; }
-    else infuse.push({ ...e, rank: (at < 0 ? null : RANK[line.slice(at + 2).toUpperCase()]) ?? null });
+    else infuse.push({ ...e, rank });
   }
   if (refine === null && REFINE.has(kind)) refine = int(item.EnhanceLevel);
   return { slot: kind, name: item.Name || '', grade: item.Grade || '', icon: item.Icon || '',

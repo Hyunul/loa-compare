@@ -59,8 +59,8 @@ function Tip({ a, b, at: { slot, field, cell } }: Pair & { at: TipAt }) {
       const g = c.gear.find(g => g.slot === slot), secs = E.effects(g)[field], head = g && field === 'level';
       return <section key={i}><strong>{c.name}</strong>
         {head && <p>{g.grade} Lv.{g.itemLevel}</p>}
-        {secs.map(s => { const cls = s.title.startsWith('재련') ? 'step' : undefined; return <Fragment key={s.title}>
-          <small className={cls}>{s.title}</small>{s.lines.length ? s.lines.map((l, j) => <p key={j} className={cls}><LineText l={l} /></p>) : <p>없음</p>}
+        {secs.map(s => { const refine = s.title.startsWith('재련'), cls = refine ? 'step' : undefined; return <Fragment key={s.title}>
+          <small className={refine || s.title.startsWith('연마') ? 'step' : undefined}>{s.title}</small>{s.lines.length ? s.lines.map((l, j) => <p key={j} className={cls}><LineText l={l} /></p>) : <p>없음</p>}
         </Fragment>; })}
         {!secs.length && !head && <p>없음</p>}
       </section>;

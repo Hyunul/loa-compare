@@ -29,7 +29,8 @@ function gear(slot, o) {
     els.push({ type: 'ItemPartBox', value: { Element_000: `[마력 주입] 위상 ${ph}단계<BR>${base ? '위상 기본 효과' : '마력 주입 효과'}`, Element_001: base ? `기본 공격력 +${base.toFixed(2)}%` : infused, ...(base ? { Element_002: '마력 주입 효과', Element_003: infused } : {}) } });
   }
   const hone = (il % 25) / 5;
-  els.push(box(`[연마] ${hone}단계`, il >= 1800 ? Array.from({ length: hone }, (_, i) => line(i % 3 === 2 ? { k: '무기 공격력', v: .3, pct: true } : { k: '기본 공격력', v: weaponSlot ? 600 : 200 })).join('<BR>') : ''));
+  els.push(box(`[연마] ${hone}단계`, il >= 1800 ? Array.from({ length: hone }, (_, i) => line(i % 3 === 2 ? { k: '무기 공격력', v: .3, pct: true } : { k: '기본 공격력', v: weaponSlot ? 600 : 200 })
+    .replace(/\+.*/, v => `<FONT COLOR='${i % 3 === 2 && !weaponSlot ? 'fe9600' : '91fe02'}'>${v}</FONT>`)).join('<BR>') : ''));
   return { Type: PART[slot], Name: `운명의 ${PART[slot]}`, Icon: '', Grade: grade, EnhanceLevel: rf, EnhanceTier: 0, EnchantLevel: hone, Tooltip: tip(els) };
 }
 

@@ -79,7 +79,7 @@ npm run doctor -- 내캐릭터이름
 - `src/components` 화면. `App.tsx`가 상태와 주소를 맡고 레이아웃에 놓여 있어 화면을 옮겨도 바꾼 값이 남습니다
 - `tools/make_demo.mjs` 예시 데이터, `tools/doctor.mjs` 실제 응답 점검, `tools/fit.py` 계수 추정(Python, numpy 필요)
 
-테스트: `npm test`, 타입 검사: `npm run typecheck`. `tests/fixtures`의 파서 기준 파일은 이전 Python 파서의 출력입니다.
+테스트: `npm test`, 타입 검사: `npm run typecheck`. `tests/fixtures`의 파서 기준 파일은 이전 Python 파서의 출력에 연마 등급만 더한 것입니다.
 
 ## 배포
 
