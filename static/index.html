@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>로아 저울</title>
+<meta name="claude:search" content="로스트아크 2부 캐릭터의 장비, 각인, 보석, 아크 그리드를 조회하고 두 캐릭터를 저울로 비교하며, 성장 요소를 바꿨을 때 전투력이 얼마나 오르는지 예상하는 도구. 청록색 띠 위의 저울 그림과 편집 가능한 장비 목록으로 구성된 전투력 시뮬레이터.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <h1>로아 저울</h1>
+    <nav aria-label="화면">
+      <a href="#lookup" data-v="lookup">조회</a>
+      <a href="#compare" data-v="compare">대조</a>
+      <a href="#simulate" data-v="simulate">시뮬레이터</a>
+    </nav>
+  </div>
+  <form id="find" autocomplete="off">
+    <label for="qa" id="la">캐릭터</label><input id="qa" list="names" maxlength="12" placeholder="캐릭터 이름" enterkeyhint="search">
+    <span id="second"><label for="qb">비교할 캐릭터</label><input id="qb" list="names" maxlength="12" placeholder="비교할 캐릭터" enterkeyhint="search"></span>
+    <button>불러오기</button>
+    <datalist id="names"></datalist>
+  </form>
+  <p id="msg" role="status"></p>
+  <div id="hero"></div>
+</header>
+<main id="main"></main>
+<footer>
+  <p id="mode"></p>
+  <p>예상 전투력은 현재 전투력에 바꾼 항목의 비율만 곱한 추정치입니다. 동료·카드처럼 오픈 API에 없는 값은 지금 상태가 그대로 유지된다고 봅니다. 공식 계산식이 공개되지 않아, 2부 업데이트 이후 캐릭터의 수치만으로 계수를 추정했습니다.</p>
+  <p>스마일게이트와 관계없는 비공식 팬 도구입니다.</p>
+</footer>
+<script src="/static/engine.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
